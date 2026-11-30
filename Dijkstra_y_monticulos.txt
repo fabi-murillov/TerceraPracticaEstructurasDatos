@@ -1,0 +1,46 @@
+1. ¿Qué resuelve el algoritmo de Dijkstra?
+
+El algoritmo de Dijkstra encuentra los caminos de menor costo desde un vértice de origen hacia todos los demás vértices de un grafo con pesos no negativos en sus aristas. Funciona de forma voraz: en cada paso toma el vértice aún no procesado que tiene la menor distancia conocida desde el origen, da por definitiva esa distancia y la usa para intentar mejorar (relajar) las distancias de sus vecinos.
+
+2. El problema: encontrar el vértice de menor distancia
+
+El paso que más se repite en Dijkstra es "dame el vértice pendiente con la distancia más pequeña". Si las distancias se guardan en un arreglo simple, hay que recorrerlo completo cada vez, lo que cuesta O(V). Como esto se hace V veces, el algoritmo completo queda en O(V^2), que resulta muy lento en grafos grandes y dispersos.
+
+3. La solución: usar un montículo mínimo como cola de prioridad
+
+Un montículo mínimo (min-heap) es justamente la estructura que responde esa pregunta de forma eficiente, porque la cima siempre contiene el elemento con la clave más pequeña. Se usa como cola de prioridad, donde cada elemento es un par (vértice, distancia) y la clave de ordenamiento es la distancia:
+
+   - peek(): consulta el vértice más cercano en O(1).
+   - eliminarMin(): extrae el vértice más cercano y reacomoda el montículo con downHeapify() en O(log n).
+   - insertar(): agrega un vértice con una nueva distancia y la acomoda con upHeapify() en O(log n).
+
+4. Funcionamiento paso a paso
+
+   1. Se asigna distancia 0 al origen e infinito a todos los demás vértices.
+   2. Se inserta el origen en el montículo con distancia 0.
+   3. Mientras el montículo no esté vacío:
+        a. Se llama a eliminarMin() para obtener el vértice u con la menor distancia.
+        b. Si ya se había procesado u con una distancia menor, se ignora esta entrada.
+        c. Para cada vecino v de u, se calcula distancia(u) + peso(u, v). Si ese valor es menor que la distancia registrada de v, se actualiza y se inserta (v, nueva distancia) en el montículo.
+   4. Cuando el montículo queda vacío, el arreglo de distancias contiene el camino más corto desde el origen hacia cada vértice. Si además se guarda el predecesor de cada vértice, se puede reconstruir el camino completo.
+
+Nota: en una implementación sencilla como la de esta práctica no existe una operación para disminuir la clave de un elemento que ya está en el montículo. Por eso, cuando se encuentra una mejor distancia para un vértice, se inserta una nueva entrada y las entradas viejas (con distancia mayor) se descartan al extraerlas, como se indica en el paso 3b.
+
+5. Ejemplo breve
+
+Sea un grafo con origen A y las aristas A-B (4), A-C (1), C-B (2) y B-D (5).
+
+   - Montículo inicial: (A,0). Se extrae A y se relajan sus vecinos: B = 4 y C = 1. Montículo: (C,1), (B,4).
+   - Se extrae C (distancia 1). Por C se llega a B con 1 + 2 = 3, que es menor que 4, entonces se inserta (B,3). Montículo: (B,3), (B,4).
+   - Se extrae (B,3). Se relaja D = 3 + 5 = 8 y se inserta (D,8). Montículo: (B,4), (D,8).
+   - Se extrae (B,4), pero 4 es mayor que 3, así que se descarta. Luego se extrae (D,8) y el montículo queda vacío.
+
+Resultado: A = 0, C = 1, B = 3, D = 8.
+
+6. Complejidad
+
+Cada arista puede provocar como máximo una inserción en el montículo y cada operación cuesta O(log n). Por lo tanto, el algoritmo con montículo tiene una complejidad de O((V + E) log V), la cual es mucho mejor que O(V^2) cuando el grafo tiene pocas aristas en relación con la cantidad de vértices.
+
+7. Conclusión
+
+El montículo mínimo es lo que hace práctico a Dijkstra en grafos de gran tamaño, como mapas, redes de computadoras y enrutamiento. Gracias a que obtener el mínimo cuesta O(1) y extraerlo o insertar cuesta O(log n), el algoritmo evita revisar todos los vértices en cada paso y encuentra los caminos más cortos de forma rápida y eficiente.
